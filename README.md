@@ -71,7 +71,7 @@ Los datos de la validación experimental del informe se tomaron con equipos del 
 
 ## Cómo citar
 
-Los datos para citar este software están en `CITATION.cff`; GitHub los muestra en "Cite this repository".
+Los datos para citar este software están en `CITATION.cff`; GitHub los muestra en "Cite this repository". Cada versión está archivada en Zenodo: [10.5281/zenodo.25393899](https://doi.org/10.5281/zenodo.25393899) reúne todas las versiones, y [10.5281/zenodo.25393900](https://doi.org/10.5281/zenodo.25393900) es la versión 1.0.0, la que acompaña al informe.
 
 ## Licencia
 
