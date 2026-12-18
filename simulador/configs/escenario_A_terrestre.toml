@@ -1,0 +1,110 @@
+# Escenario A: gateway terrestre estática (baseline).
+# Los valores numéricos son parámetros de escenario, no verdades universales.
+# Los marcados "a calibrar" se ajustarán con la validación experimental (capítulo 8 de la memoria).
+
+[escenario]
+nombre = "A_terrestre_baseline"
+descripcion = "Nodo en cultivo y gateway fija en mástil, terreno llano"
+semilla = 20261018
+
+[radio]
+f_hz = 915e6             # banda de uso compartido 915-928 MHz (Res. ENACOM 4653/2019)
+pt_dbm = 14.0            # potencia conducida del nodo
+gt_dbi = 2.15            # dipolo de media onda en el nodo
+gr_dbi = 3.0             # antena de la gateway del INTA: 3 dBi pico (hoja de Kerlink)
+perdidas_misc_db = 2.0   # conectores, cables, polarización, implementación
+nf_db = 6.0              # figura de ruido del receptor (valor de referencia Semtech)
+
+[lora]
+sf = 7
+bw_hz = 125e3
+cr = 1                   # 4/5
+n_preambulo = 8
+header_explicito = true
+crc = true
+
+[geometria]
+h_gw_m = 10.0            # mástil bajo
+h_nodo_m = 1.5           # antena del nodo sobre el suelo, por encima del canopeo (dato preliminar, a confirmar)
+h_cultivo_m = 0.6        # altura de canopeo (trigo/alfalfa/maní, orden de magnitud)
+
+[propagacion]
+tipo = "log_distancia"
+exponente = 2.8          # a calibrar
+d0_m = 1.0
+sigma_shadowing_db = 6.0 # dentro de lo medido en enlaces terrestres: 3.57 dB (Bor 2016), 7.8-8.0 dB (Petäjäjärvi 2015); a calibrar
+perdida_vegetacion_db = 0.0
+desvanecimiento = "ninguno"  # desvanecimiento rápido por paquete: "ninguno", "rayleigh" o "rician"
+factor_k_db = 6.0          # factor K de Rician (sólo con desvanecimiento = "rician")
+
+[energia]
+tension_v = 3.3
+corriente_tx_a = 0.045   # supuesto; a medir con el hardware disponible
+
+[barrido]
+d_min_m = 50.0
+d_max_m = 20000.0
+puntos = 400
+sfs = [7, 8, 9, 10, 11, 12]
+margen_requerido_db = 0.0
+dwell_max_s = 0.4        # tiempo de permanencia: norma ENACOM-Q2-63.03 V23.1, punto 5.4.5 (0,4 s en 20 s)
+
+# --- Campaña de paquetes (scripts/campania_escenarios.py) --------------------------
+# El baseline (scripts/baseline_terrestre.py) sólo usa [paquete], para el payload de sus
+# tablas: el mismo paquete de la campaña, con el overhead de LoRaWAN.
+# Sin sección [trayectoria] la gateway es estática y está en el origen.
+
+[nodos]
+# Lote 32 de la EEA Manfredi (polígono provisto por el INTA): 901 m x 646 m, 58 ha, con el centro
+# a 2314 m de la oficina donde se prevé la gateway y los nodos entre 1771 y 2863 m. El lote real está
+# girado 43° respecto de la dirección a la gateway; el rectángulo con el lado largo en esa dirección
+# reproduce las distancias del 5 al 95 % (1918-2726 m frente a 1940-2696 m).
+largo_m = 901.0
+ancho_m = 646.0
+centro_x_m = 2314.0
+centro_y_m = 0.0
+
+[trafico]
+n_nodos = 10             # caso de uso: 1 a 10 nodos
+periodo_s = 600.0        # SUP-02: 10 min, el período de producción del firmware del INTA
+jitter_s = 30.0          # retardo aleatorio máximo por transmisión: LoRaWAN pide variar la periodicidad (TS001 sec. 1); el valor es un supuesto
+n_canales = 8            # sub-banda de AU915-928 (8 canales de 125 kHz), como el sistema del INTA: sistema híbrido (D-51, D-52)
+
+[paquete]
+formato = "A"
+n_muestras = 1
+bits_por_muestra = 53    # muestra de referencia: variables del firmware del INTA (SUP-01)
+integridad_bytes = 0
+pila = "lorawan"          # 13 B de overhead (LoRaWAN L2 1.0.4)
+
+[interferencia]
+nivel = 3                # colisión, captura co-SF e inter-SF
+gamma_cap_db = 6.0       # D-13: valor de referencia
+tabla = "simulacion"     # Tabla I de Croce et al. 2018
+combinacion = "suma"
+
+[recepcion]
+elevacion_min_deg = 0.0  # gateway fija: sin ventana de visibilidad
+ppm_tx = 25.0            # cristales del ejemplo de la AN1200.80 (nodo)
+ppm_rx = 5.0             # ídem (gateway)
+criterio_deriva = "paquete"  # receptor SX127x / SX1301: el criterio más exigente (chip a confirmar)
+
+[simulacion]
+duracion_s = 21600.0     # 6 h observadas: 36 paquetes por nodo
+repeticiones = 20
+n_nodos_barrido = [10, 100, 1000]  # 100: análisis de escalabilidad; 1000: sólo para cargar el canal
+n_muestras_barrido = [1, 2, 4, 8, 16]  # muestras por paquete en la comparación de paquetización
+bits_por_muestra_ampliada = 85  # muestra ampliada de la comparación de paquetización (SUP-01)
+
+[medicion]
+# Cómo reporta la gateway el RSSI y la SNR de cada paquete (lorasim.medicion), para comparar
+# con best_rssi_dbm y best_snr_db de las mediciones. Techo, error y resolución: los de la Kerlink
+# del INTA en la campaña de diciembre de 2026, sin paquetes repetidos (media y
+# desvío de la SNR reportada con RSSI >= -90 dBm). El piso es un supuesto, por debajo de la
+# menor SNR reportada en la campaña.
+snr_piso_db = -20.0      # supuesto: el concentrador no reporta SNR por debajo de unos -20 dB
+snr_techo_db = 10.3      # saturación de la SNR estimada por el concentrador
+sigma_snr_db = 1.5       # error de estimación de la SNR, por paquete
+offset_rssi_db = 0.0     # calibración del RSSI de la gateway (sin instrumental, 0)
+paso_rssi_db = 1.0       # RSSI en pasos de 1 dB
+paso_snr_db = 0.25       # SNR en pasos de 0.25 dB

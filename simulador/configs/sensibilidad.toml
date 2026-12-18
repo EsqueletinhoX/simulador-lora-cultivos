@@ -1,0 +1,36 @@
+# Análisis de sensibilidad de los escenarios de gateway (scripts/sensibilidad_escenarios.py).
+# Se cambia un parámetro por vez alrededor de la configuración de referencia de cada
+# escenario. Las variaciones son las mismas en los cuatro escenarios para poder compararlos.
+
+[variaciones]
+# Desplazamiento del margen de enlace [dB]. En el modelo equivale a cambiar por igual
+# las pérdidas adicionales, la ganancia de una antena, la potencia transmitida, la figura
+# de ruido o el margen requerido: todos desplazan el margen sin alterar la interferencia.
+margen_db = [-6.0, -3.0, 3.0, 6.0]
+# Período de muestreo y transmisión [s]: extremos del rango de SUP-02 (5 a 60 min).
+periodo_s = [300.0, 3600.0]
+# Cambio del desvío del shadowing [dB] respecto del valor del escenario.
+sigma_db = [-2.0, 2.0]
+# Elevación mínima [grados]; sólo se aplica a los escenarios que definen una.
+elevacion_min_deg = [5.0, 15.0]
+# Umbral de captura co-SF [dB] (D-13); se evalúa con la mayor carga del barrido de nodos.
+# 0 y 1 dB son los umbrales de BER de Croce et al. (simulación y SX1272); 3 dB es donde la
+# PER medida con el SX1272 baja del 2 % (sec. III-B, Fig. 4).
+gamma_cap_db = [3.0, 1.0, 0.0]
+# Criterio de deriva por Doppler de la AN1200.80 (D-14).
+criterio_deriva = ["paquete", "simbolo"]
+# Diagrama de la antena del nodo: la referencia usa la ganancia máxima en cualquier
+# dirección; un dipolo vertical pierde ganancia hacia el cenit, donde está la gateway
+# en los escenarios B, C y D.
+diagrama_nodo = ["dipolo_vertical"]
+
+# Referencia de frecuencia del nodo y de la gateway (D-14).
+[[referencia_frecuencia]]
+nombre = "Cristales"
+ppm_tx = 25.0
+ppm_rx = 5.0
+
+[[referencia_frecuencia]]
+nombre = "TCXO"
+ppm_tx = 2.0
+ppm_rx = 2.0

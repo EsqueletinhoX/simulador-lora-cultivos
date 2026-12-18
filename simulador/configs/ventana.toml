@@ -1,0 +1,22 @@
+# Transmisión dentro de la ventana y pasajes laterales (scripts/transmision_en_ventana.py).
+# Cada variante cambia la sección [trafico] del escenario y se corre con su SF, sus
+# nodos y sus repeticiones de referencia. El escenario A no tiene ventana y no se incluye.
+
+[politicas]
+escenarios = ["B", "C", "D"]
+# Paquetes por nodo y misión con la ubicación "centro", alrededor de la máxima elevación.
+paquetes_por_ventana = [2, 4, 8]
+# Separación entre paquetes de un mismo nodo [s]: con 20 s un nodo nunca repite canal
+# dentro del período de 20 s del tiempo de permanencia (ENACOM-Q2-63.03, SUP-03).
+separacion_s = 20.0
+# Desvío del error de horario de cada nodo [s] (viento, horario de partida, reloj), con
+# un paquete en el centro de la ventana.
+error_horario_s = [10.0, 30.0, 60.0]
+
+[pasajes_laterales]
+# Desplazamiento de la traza del satélite respecto del centro de la región [km], hasta
+# poco antes de que el pasaje deje de superar la elevación mínima.
+desplazamiento_km = [0, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500]
+repeticiones = 20
+# PDR con el que un pasaje se considera útil.
+pdr_util = 0.5

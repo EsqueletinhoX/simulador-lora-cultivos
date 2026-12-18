@@ -1,0 +1,22 @@
+# Umbrales de SIR [dB] para BER ~ 1 % entre un paquete de referencia (fila, SF_ref)
+# y un paquete interferente (columna, SF_int). El paquete de referencia se recibe
+# si SIR = P_ref - P_int >= umbral. Diagonal = mismo SF (captura).
+# Fuente: D. Croce et al., "Impact of LoRa Imperfect Orthogonality: Analysis of
+# Link-Level Performance", IEEE Commun. Lett., vol. 22, no. 4, 2018.
+# Tabla I: simulación en MATLAB (BW 125 kHz, CR 4/7, 20 bytes, sin ruido).
+# Transcripta del PDF el 2026-11-11 (verificar ante cualquier duda).
+fuente,sf_ref,sf_int_6,sf_int_7,sf_int_8,sf_int_9,sf_int_10,sf_int_11,sf_int_12
+simulacion,6,0,-8,-10,-11,-11,-11,-11
+simulacion,7,-11,0,-11,-13,-14,-14,-14
+simulacion,8,-14,-13,0,-14,-16,-17,-17
+simulacion,9,-17,-17,-16,0,-17,-19,-20
+simulacion,10,-19,-19,-19,-19,0,-20,-22
+simulacion,11,-22,-22,-22,-22,-22,0,-23
+simulacion,12,-24,-24,-24,-25,-25,-25,0
+# Tabla II: medido con un transceptor SX1272 (sin SF6).
+sx1272,7,,1,-8,-9,-9,-9,-9
+sx1272,8,,-11,1,-11,-12,-13,-13
+sx1272,9,,-15,-13,1,-13,-14,-15
+sx1272,10,,-19,-18,-17,1,-17,-18
+sx1272,11,,-22,-22,-21,-20,1,-20
+sx1272,12,,-25,-25,-25,-24,-23,1

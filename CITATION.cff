@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Si utiliza este software, cítelo con los datos siguientes."
+type: software
+title: "Simulador de enlaces LoRa para mediciones in situ en cultivos con gateways terrestres y no terrestres"
+abstract: >-
+  Simulador de enlaces LoRa entre nodos de medición en un lote y una gateway
+  terrestre, en un dron, en un globo o en un satélite de órbita baja.
+  Proyecto Integrador de Ingeniería Electrónica, FCEFyN, Universidad Nacional de Córdoba.
+authors:
+  - family-names: Baccino
+    given-names: Luca
+  - family-names: Baccino
+    given-names: Octavio
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/EsqueletinhoX/simulador-lora-cultivos"
+keywords:
+  - LoRa
+  - LoRaWAN
+  - simulación
+  - link budget
+  - satélite LEO
+  - agricultura

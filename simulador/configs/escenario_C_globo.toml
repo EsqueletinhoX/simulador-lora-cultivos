@@ -1,0 +1,100 @@
+# Escenario C: gateway en un globo estratosférico.
+# Rangos de la tabla de escenarios de la memoria: altura de 18 a 35 km, deriva de
+# 5 a 30 m/s. Los valores numéricos son parámetros de escenario; los marcados
+# "supuesto" no salen de ninguna fuente.
+
+[escenario]
+nombre = "C_globo"
+descripcion = "Nodos en una región de 100 km y gateway en un globo que deriva sobre ella"
+semilla = 202611143
+
+[radio]
+f_hz = 915e6
+pt_dbm = 14.0
+gt_dbi = 2.15            # dipolo de media onda en el nodo; no se modela su diagrama
+gr_dbi = 3.0             # el globo lleva la gateway del INTA: 3 dBi pico (hoja de Kerlink)
+perdidas_misc_db = 5.0   # 2 dB de conectores e implementación + 3 dB de polarización (supuesto)
+nf_db = 6.0
+
+[lora]
+sf = 7
+bw_hz = 125e3
+cr = 1
+n_preambulo = 8
+header_explicito = true
+crc = true
+
+[geometria]
+h_gw_m = 20000.0         # altura de flotación
+h_nodo_m = 1.5
+h_cultivo_m = 0.6
+
+[trayectoria]
+tipo = "circular"        # Tierra esférica: hace falta para la baja elevación en el borde
+v_m_s = 10.0             # deriva a altura constante
+beta_deg = 0.0           # la traza pasa por el centro de la región
+t0_s = 18000.0           # el globo pasa sobre el centro a mitad de la corrida
+
+[nodos]
+largo_m = 100000.0       # región de 100 km x 100 km centrada en la traza (supuesto)
+ancho_m = 100000.0
+
+[propagacion]
+tipo = "espacio_libre"
+sigma_shadowing_db = 3.0 # igual que D (enlace desde arriba con línea de vista); a calibrar
+perdida_vegetacion_db = 0.0
+desvanecimiento = "ninguno"  # desvanecimiento rápido por paquete: "ninguno", "rayleigh" o "rician"
+factor_k_db = 6.0          # factor K de Rician (sólo con desvanecimiento = "rician")
+
+[energia]
+tension_v = 3.3
+corriente_tx_a = 0.045   # supuesto
+
+[trafico]
+n_nodos = 100            # cobertura amplia: tope del análisis de escalabilidad
+periodo_s = 600.0        # SUP-02: 10 min, el período de producción del firmware del INTA
+jitter_s = 30.0          # LoRaWAN pide variar la periodicidad (TS001 sec. 1); el valor es un supuesto
+n_canales = 8            # sub-banda de AU915-928, sistema híbrido (D-51, D-52)
+
+[paquete]
+formato = "A"
+n_muestras = 1
+bits_por_muestra = 53    # muestra de referencia: variables del firmware del INTA (SUP-01)
+integridad_bytes = 0
+pila = "lorawan"          # 13 B de overhead (LoRaWAN L2 1.0.4)
+
+[interferencia]
+nivel = 3
+gamma_cap_db = 6.0       # D-13
+tabla = "simulacion"
+combinacion = "suma"
+
+[recepcion]
+elevacion_min_deg = 10.0 # dentro de los umbrales de DtS-IoT (5-40°, Maiolini 2022); reemplaza a la pérdida por baja elevación
+ppm_tx = 25.0            # cristales del ejemplo de la AN1200.80
+ppm_rx = 5.0
+criterio_deriva = "paquete"
+
+[simulacion]
+duracion_s = 36000.0     # 10 h: contiene la ventana de todos los nodos de la región
+repeticiones = 5
+n_nodos_barrido = [100, 1000, 10000]
+n_muestras_barrido = [1, 2, 4, 8, 16]  # muestras por paquete en la comparación de paquetización
+bits_por_muestra_ampliada = 85  # muestra ampliada de la comparación de paquetización (SUP-01)
+
+[barrido]
+sfs = [7, 8, 9, 10, 11, 12]
+dwell_max_s = 0.4        # permanencia máxima por transmisión (SUP-03, ENACOM-Q2-63.03)
+
+[medicion]
+# Cómo reporta la gateway el RSSI y la SNR de cada paquete (lorasim.medicion), para comparar
+# con best_rssi_dbm y best_snr_db de las mediciones. Techo, error y resolución: los de la Kerlink
+# del INTA en la campaña de diciembre de 2026, sin paquetes repetidos (media y
+# desvío de la SNR reportada con RSSI >= -90 dBm). El piso es un supuesto, por debajo de la
+# menor SNR reportada en la campaña.
+snr_piso_db = -20.0      # supuesto: el concentrador no reporta SNR por debajo de unos -20 dB
+snr_techo_db = 10.3      # saturación de la SNR estimada por el concentrador
+sigma_snr_db = 1.5       # error de estimación de la SNR, por paquete
+offset_rssi_db = 0.0     # calibración del RSSI de la gateway (sin instrumental, 0)
+paso_rssi_db = 1.0       # RSSI en pasos de 1 dB
+paso_snr_db = 0.25       # SNR en pasos de 0.25 dB
